@@ -1,38 +1,654 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hu">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AutoGuardian AI</title>
+<title>AutoGuardian AI — Az autód őrangyala a zsebedben</title>
+<meta name="description" content="Professzionális autódiagnosztika iPhone-on: élő adatok, 9500+ hibakód magyarul, 13 márka mélydiagnosztika, vezetett hibakeresés 3 nyelven, EV-akku elemzés, CarPlay dragméter. Hamarosan Androidra is. Az első hónap ingyenes.">
+<meta property="og:title" content="AutoGuardian AI — Az autód őrangyala a zsebedben">
+<meta property="og:description" content="Élő motoradatok, 9500+ hibakód magyarul, 13 márka mélydiagnosztika, vezetett hibakeresés magyarul, EV-akku elemzés és CarPlay dragméter — egyetlen apppal. Hamarosan Androidra is.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/logo.png">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root { --accent: #2185f0; --ink: #1a1a1c; --muted: #5f5f66; --bg: #ffffff; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-         color: var(--ink); background: var(--bg); line-height: 1.6; min-height: 100vh;
-         display: flex; align-items: center; justify-content: center; }
-  .card { text-align: center; padding: 40px 24px; max-width: 540px; }
-  .logo { width: 76px; height: 76px; border-radius: 20px; margin: 0 auto 18px;
-          background: linear-gradient(135deg, #1a4fb8, var(--accent), #52cdef);
-          display: flex; align-items: center; justify-content: center; color: #fff; font-size: 40px; }
-  h1 { font-size: 30px; margin: 6px 0; }
-  p { color: var(--muted); font-size: 17px; }
-  .links { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  a.btn { padding: 12px 22px; border-radius: 12px; text-decoration: none; font-weight: 600;
-          background: var(--accent); color: #fff; }
-  a.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
-  @media (prefers-color-scheme: dark) { :root { --ink:#f2f2f4; --muted:#a0a0a8; --bg:#111114; } }
+:root{
+  --bg:#07080a; --bg2:#0c0e12; --panel:#12151b; --line:#1d2129;
+  --txt:#e8eaee; --dim:#9aa1ad; --faint:#5b626e;
+  --acc:#31d6ff; --acc2:#3b82f6; --ok:#34d399; --warn:#fbbf24; --hot:#fb4a3e;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+section{position:relative;padding:110px 24px}
+.wrap{max-width:1180px;margin:0 auto}
+h2.big{font-size:clamp(34px,6vw,64px);font-weight:800;letter-spacing:-.02em;line-height:1.08}
+p.lead{font-size:clamp(16px,2vw,20px);color:var(--dim);line-height:1.65;max-width:640px}
+.grad{background:linear-gradient(92deg,#31d6ff 0%,#3b82f6 55%,#8b5cf6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--acc);margin-bottom:18px}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.6,.2,1),transform .8s cubic-bezier(.2,.6,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 32px;border-radius:999px;font-weight:700;font-size:16px;transition:.25s}
+.btn-p{background:linear-gradient(92deg,#31d6ff,#3b82f6);color:#03131c}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(49,214,255,.35)}
+.btn-g{border:1px solid var(--line);color:var(--txt)}
+.btn-g:hover{border-color:var(--acc);color:var(--acc)}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:50;backdrop-filter:blur(18px);background:rgba(7,8,10,.72);border-bottom:1px solid rgba(255,255,255,.06)}
+nav .wrap{display:flex;align-items:center;gap:26px;height:60px;padding:0 24px}
+.logo{font-weight:800;font-size:17px;display:flex;align-items:center;gap:10px}
+.logo img{width:28px;height:28px;border-radius:8px}
+nav .links{display:flex;gap:20px;margin-left:auto;font-size:14px;color:var(--dim)}
+nav .links a:hover{color:var(--txt)}
+nav .cta{font-size:13px;padding:9px 20px}
+@media(max-width:860px){nav .links{display:none}}
+
+.hero{min-height:100svh;display:flex;align-items:center;padding-top:120px;position:relative;overflow:hidden}
+#road{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,10,.25) 0%,rgba(7,8,10,.05) 45%,var(--bg) 96%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;position:relative;z-index:2}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(42px,7vw,84px);font-weight:800;letter-spacing:-.03em;line-height:1.02;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.hero .sub{margin:26px 0 38px}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:44px}
+.chip{font-size:12.5px;font-weight:600;color:var(--dim);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 14px;background:rgba(7,8,10,.5);backdrop-filter:blur(6px)}
+
+.phone{width:min(320px,86vw);margin:0 auto;border-radius:48px;border:1px solid #2a2e38;background:#0b0d11;padding:13px;box-shadow:0 40px 120px rgba(0,0,0,.65);position:relative}
+.phone .notch{width:104px;height:24px;border-radius:14px;background:#05060a;margin:2px auto 8px}
+.screen{border-radius:34px;background:linear-gradient(180deg,#0d1015,#0a0c10);border:1px solid #171a20;padding:16px 14px;min-height:520px;overflow:hidden}
+.scr-title{font-size:11px;color:var(--faint);letter-spacing:.2em;text-transform:uppercase;text-align:center;margin-bottom:12px}
+.gaugegrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.gcard{background:#11141a;border:1px solid #1c2027;border-radius:17px;padding:13px 11px;text-align:center}
+.gcard svg{display:block;margin:0 auto 6px}
+.gval{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.glab{font-size:10.5px;color:var(--faint);margin-top:2px}
+.healthbar{margin-top:12px;background:#11141a;border:1px solid #1c2027;border-radius:17px;padding:13px 15px}
+.healthbar .row{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:8px}
+.track{height:8px;border-radius:99px;background:#1a1e26;overflow:hidden}
+.fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#34d399,#31d6ff);transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+
+.band{border-block:1px solid var(--line);background:var(--bg2);padding:54px 24px}
+.band .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:32px;text-align:center}
+.stat b{display:block;font-size:clamp(28px,4vw,44px);font-weight:800}
+.stat span{font-size:13.5px;color:var(--dim)}
+
+.gallery{display:flex;gap:26px;overflow-x:auto;padding:38px 8px 26px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#2a3140 transparent}
+.gallery::-webkit-scrollbar{height:6px}
+.gallery::-webkit-scrollbar-thumb{background:#232833;border-radius:99px}
+.shot{flex:0 0 auto;scroll-snap-align:center;width:262px}
+.shot .frame{border-radius:38px;border:1px solid #262b35;background:#0b0d11;padding:10px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.shot .disp{border-radius:30px;background:#0b0e13;border:1px solid #161a21;height:470px;overflow:hidden;display:flex;flex-direction:column}
+.shot figcaption{text-align:center;font-size:13px;color:var(--dim);margin-top:14px}
+.apphead{padding:14px 14px 10px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;border-bottom:1px solid #141821}
+.apphead small{margin-left:auto;font-weight:600;font-size:10.5px;color:var(--ok);border:1px solid rgba(52,211,153,.3);padding:3px 8px;border-radius:99px}
+.aprow{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid #131721;font-size:12.5px}
+.aprow .ttl{font-weight:600;line-height:1.35}
+.aprow .sub2{font-size:10.5px;color:var(--faint);margin-top:2px;line-height:1.35}
+.aprow .dot{width:9px;height:9px;border-radius:99px;flex:0 0 auto}
+.aprow .chev{margin-left:auto;color:#333a46}
+.apbtns{margin-top:auto;display:flex;gap:9px;padding:12px}
+.apbtn{flex:1;text-align:center;font-size:12px;font-weight:700;border-radius:11px;padding:10px 4px}
+.step{display:flex;gap:10px;padding:11px 13px;border-bottom:1px solid #131721;font-size:12px;line-height:1.45}
+.step b{display:block;font-size:11px;color:var(--acc);margin-bottom:2px}
+.stepno{width:22px;height:22px;border-radius:99px;background:rgba(49,214,255,.1);border:1px solid rgba(49,214,255,.3);color:var(--acc);font-size:11px;font-weight:800;display:grid;place-items:center;flex:0 0 auto}
+.cellgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;padding:12px 13px}
+.cellgrid i{aspect-ratio:1;border-radius:3px;background:#17b981;opacity:.85}
+.cellgrid i.w{background:#f4b63f}
+.menurow{display:flex;align-items:center;gap:11px;padding:13px;border-bottom:1px solid #131721;font-size:13px;font-weight:600}
+.menurow .mic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.glowbox{position:relative;border-radius:28px;border:1px solid var(--line);background:var(--panel);padding:28px;overflow:hidden}
+.glowbox::before{content:"";position:absolute;inset:-40%;background:radial-gradient(420px 260px at 20% 0%,rgba(49,214,255,.10),transparent 60%);pointer-events:none}
+
+.cprow{display:flex;align-items:center;gap:14px;padding:11px 14px;border-bottom:1px solid #171a21;font-size:15px}
+.cprow:last-child{border-bottom:0}
+.cprow .v{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}
+.flag{color:var(--ok);font-weight:700}
+.carplay{background:#0b0d11;border-radius:20px;border:1px solid #191c23;overflow:hidden}
+.cphead{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid #171a21;font-size:13.5px;color:var(--dim)}
+.cphead b{color:var(--txt)}
+.stopper{font-variant-numeric:tabular-nums;font-weight:800}
+
+.cells{display:flex;gap:5px;align-items:flex-end;height:110px;padding:16px 6px 8px}
+.cells i{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#34d399,#0e9f6e);opacity:.9;min-height:20%}
+.cells i.warn{background:linear-gradient(180deg,#fbbf24,#b45309)}
+.cellmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);padding:0 6px 6px}
+
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:56px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px 26px;transition:.3s}
+.fcard:hover{transform:translateY(-6px);border-color:#2a3140}
+.fcard .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:21px;margin-bottom:18px;background:rgba(49,214,255,.09);border:1px solid rgba(49,214,255,.2)}
+.fcard h3{font-size:18.5px;font-weight:700;margin-bottom:9px}
+.fcard p{font-size:14.5px;color:var(--dim);line-height:1.6}
+
+.brands{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}
+.brand{border:1px solid var(--line);border-radius:14px;padding:13px 22px;font-weight:700;font-size:15px;color:var(--dim);transition:.25s}
+.brand:hover{color:var(--txt);border-color:var(--acc)}
+.brand em{display:block;font-style:normal;font-weight:500;font-size:11.5px;color:var(--faint);margin-top:3px}
+
+.price{max-width:520px;margin:56px auto 0;background:linear-gradient(180deg,#12151c,#0d1016);border:1px solid #2a3140;border-radius:30px;padding:40px 38px;text-align:center;position:relative;overflow:hidden}
+.price::before{content:"";position:absolute;inset:-60% -20% auto;height:120%;background:radial-gradient(400px 220px at 50% 0%,rgba(49,214,255,.14),transparent 65%);pointer-events:none}
+.price .beta{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#03131c;background:linear-gradient(92deg,#34d399,#31d6ff);border-radius:99px;padding:7px 16px;margin-bottom:22px}
+.price .amount{font-size:clamp(44px,7vw,62px);font-weight:900;letter-spacing:-.03em}
+.price .amount small{font-size:18px;font-weight:600;color:var(--dim)}
+.price .note{color:var(--dim);font-size:14.5px;margin:8px 0 28px}
+.plist{text-align:left;display:grid;gap:11px;margin:0 auto 30px;max-width:400px}
+.plist span{display:flex;gap:11px;font-size:14.5px;color:#c6cbd4;line-height:1.45}
+.plist b{color:var(--ok);font-weight:800}
+.pfine{font-size:12.5px;color:var(--faint);margin-top:18px}
+
+details{border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-bottom:12px;overflow:hidden}
+details summary{cursor:pointer;list-style:none;padding:20px 24px;font-weight:700;font-size:16px;display:flex;align-items:center}
+details summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--acc);transition:.25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 24px 20px;color:var(--dim);font-size:14.5px;line-height:1.65;max-width:760px}
+
+table.spec{width:100%;border-collapse:collapse;margin-top:44px}
+table.spec td{padding:17px 8px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+table.spec td:first-child{color:var(--faint);width:34%;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase}
+table.spec td b{font-weight:600}
+
+.adapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:40px}
+.acard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 22px 20px;transition:.25s;position:relative}
+.acard:hover{transform:translateY(-4px);border-color:#2a3140}
+.acard .tag{position:absolute;top:16px;right:16px;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:4px 10px;border-radius:99px}
+.acard h3{font-size:17px;font-weight:800;margin-bottom:8px;padding-right:78px}
+.acard p{font-size:13px;color:var(--dim);line-height:1.55}
+.acard .conn{font-size:11px;color:var(--faint);margin-top:12px;letter-spacing:.04em}
+.tag-best{color:#03131c;background:linear-gradient(92deg,#34d399,#31d6ff)}
+.tag-ok{color:var(--ok);border:1px solid rgba(52,211,153,.32)}
+.tag-bmw{color:#a78bfa;border:1px solid rgba(139,92,246,.35)}
+.androidband{border-block:1px solid var(--line);background:linear-gradient(180deg,#0c0e12,#0a0c10);padding:78px 24px;text-align:center}
+.storerow{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.storebadge{display:inline-flex;align-items:center;gap:13px;background:#000;border:1px solid #2a2f38;border-radius:14px;padding:11px 22px;min-width:210px;transition:.25s;position:relative}
+a.storebadge:hover{transform:translateY(-3px);border-color:#3a4150;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.storebadge svg{flex:0 0 auto}
+.storebadge .lbl{display:flex;flex-direction:column;line-height:1.16;text-align:left}
+.storebadge .lbl small{font-size:11px;font-weight:600;color:#c7ccd4;letter-spacing:.02em}
+.storebadge .lbl b{font-size:19px;font-weight:700;color:#fff;letter-spacing:-.01em}
+.storebadge.soon-badge{opacity:.92;cursor:default}
+.storebadge .ribbon{position:absolute;top:-11px;right:-9px;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#03131c;background:linear-gradient(92deg,#fbbf24,#31d6ff);border-radius:99px;padding:4px 10px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.final{min-height:78svh;display:flex;align-items:center;text-align:center;background:radial-gradient(900px 500px at 50% 115%,rgba(59,130,246,.18),transparent 65%)}
+.final .wrap{max-width:820px}
+footer{border-top:1px solid var(--line);padding:36px 24px;color:var(--faint);font-size:13px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="logo">🚗</div>
-    <h1>AutoGuardian AI</h1>
-    <p>Smart car diagnostics for your iPhone — live OBD-II data, fault codes, AI health checks,
-    brand-specific diagnostics and EV battery analysis.</p>
-    <div class="links">
-      <a class="btn" href="support.html">Support</a>
-      <a class="btn ghost" href="privacy.html">Privacy Policy</a>
-    </div>
+
+<nav>
+ <div class="wrap">
+  <a class="logo" href="#top"><img src="assets/logo.png" alt="AutoGuardian AI logó">AutoGuardian <span style="color:var(--acc)">AI</span></a>
+  <div class="links">
+   <a href="#screens">Az app</a>
+   <a href="#live">Élő diagnosztika</a>
+   <a href="#carplay">CarPlay</a>
+   <a href="#ev">EV-akku</a>
+   <a href="#brands">Márkák</a>
+   <a href="#adapters">Adapterek</a>
+   <a href="#pricing">Ár</a>
+   <a href="#specs">Műszaki adatok</a>
   </div>
+  <a class="btn btn-p cta" href="https://testflight.apple.com/join/gAEQFrxH">Béta letöltése</a>
+ </div>
+</nav>
+
+<header class="hero" id="top">
+ <canvas id="road"></canvas>
+ <div class="wrap">
+  <div>
+   <div class="kicker reveal">Professzionális OBD-diagnosztika · iPhone + CarPlay</div>
+   <h1 class="reveal">Az autód<br><span class="grad">őrangyala</span><br>a zsebedben.</h1>
+   <p class="lead sub reveal">Csatlakozz az autódhoz, és láss mindent, amit a szerviz lát — élő motoradatok, hibakódok érthető magyar magyarázattal, márka-mélydiagnosztika és vezetett hibaelhárítás. Egyetlen apppal.</p>
+   <div class="reveal">
+    <a class="btn btn-p" href="https://testflight.apple.com/join/gAEQFrxH">Kipróbálom ingyen</a>
+    <a class="btn btn-g" href="#screens" style="margin-left:10px">Nézz bele az appba</a>
+   </div>
+   <div class="badges reveal">
+    <span class="chip">9 500+ hibakód magyarul</span>
+    <span class="chip">13 márka mélydiagnosztika</span>
+    <span class="chip">Vezetett hibakeresés · 3 nyelv</span>
+    <span class="chip">CarPlay dragméter</span>
+    <span class="chip">EV-akku elemzés</span>
+    <span class="chip">Hamarosan Androidra is</span>
+   </div>
+  </div>
+  <div class="reveal">
+   <div class="phone">
+    <div class="notch"></div>
+    <div class="screen">
+     <div class="scr-title">Élő adatok</div>
+     <div class="gaugegrid" id="gauges"></div>
+     <div class="healthbar">
+      <div class="row"><span>Jármű-egészség</span><b id="hs" style="color:var(--ok)">—</b></div>
+      <div class="track"><div class="fill" id="hfill"></div></div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<div class="band">
+ <div class="wrap">
+  <div class="stat reveal"><b class="grad" data-count="9533">0</b><span>hibakód valódi magyar leírással</span></div>
+  <div class="stat reveal"><b class="grad" data-count="13">0</b><span>márka-specifikus mélymodul</span></div>
+  <div class="stat reveal"><b class="grad" data-count="96">0</b><span>cellafeszültség egy EV-akkuból</span></div>
+  <div class="stat reveal"><b class="grad" data-count="3">0</b><span>nyelv: magyar · angol · német</span></div>
+ </div>
+</div>
+
+<section id="news" style="padding:74px 24px 40px">
+ <div class="wrap">
+  <div class="kicker reveal">Friss az appban</div>
+  <h2 class="big reveal">Ami most <span class="grad">új</span>.</h2>
+  <div class="grid3">
+   <div class="fcard reveal"><div class="ic">🧭</div><h3>Vezetett hibakeresés — 3 nyelven</h3><p>Több mint 180 lépésről lépésre eljárás mind a 13 márkánál, most teljesen magyarul, angolul és németül. A legolcsóbb októl a legdrágábbig vezet — pontosan úgy, ahogy egy jó szerelő gondolkodik.</p></div>
+   <div class="fcard reveal"><div class="ic">🌫️</div><h3>DPF-regeneráció asszisztens</h3><p>Végigvezet egy szabályos regenerációs körön, és BMW-nél élőben olvassa a koromterhelést — csak a felismert dízeleknél jelenik meg, biztonságosan.</p></div>
+   <div class="fcard reveal"><div class="ic">🚗</div><h3>+2 új márka · passzív CAN</h3><p>Suzuki és SsangYong márkamodul (már 13 márka), plusz BMW passzív CAN-monitor élő adatokhoz — mind valós, hiteles adatokkal, kitalálás nélkül.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="screens" style="padding-bottom:80px">
+ <div class="wrap">
+  <div class="kicker reveal">Nézz bele az appba</div>
+  <h2 class="big reveal">Pontosan ezt<br><span class="grad">kapod</span>.</h2>
+  <p class="lead reveal" style="margin-top:22px">Nem marketing-renderek — az app képernyői, a valódi adatbázis szövegeivel. Görgess végig rajtuk.</p>
+ </div>
+ <div class="gallery reveal" style="max-width:1180px;margin:0 auto">
+
+  <figure class="shot">
+   <div class="frame"><div class="disp">
+    <div class="apphead">Műszerfal <small>● Kapcsolódva</small></div>
+    <div style="text-align:center;padding:18px 0 8px">
+     <svg id="bigring" width="128" height="128"></svg>
+     <div style="font-size:26px;font-weight:900;margin-top:-84px">87</div>
+     <div style="font-size:10px;color:var(--faint);margin-bottom:44px">EGÉSZSÉG / 100</div>
+    </div>
+    <div class="aprow"><span class="dot" style="background:var(--ok)"></span><div class="ttl">Hűtővíz 94 °C<div class="sub2">Üzemi tartományban</div></div><span class="chev">›</span></div>
+    <div class="aprow"><span class="dot" style="background:var(--ok)"></span><div class="ttl">Akkumulátor 14,3 V<div class="sub2">Töltés rendben</div></div><span class="chev">›</span></div>
+    <div class="aprow"><span class="dot" style="background:var(--hot)"></span><div class="ttl">3 aktív hibakód<div class="sub2">1 kritikus · koppints a részletekért</div></div><span class="chev">›</span></div>
+    <div class="aprow"><span class="dot" style="background:var(--warn)"></span><div class="ttl">Szerviz 1 200 km múlva<div class="sub2">Olajcsere esedékes</div></div><span class="chev">›</span></div>
+   </div></div>
+   <figcaption>Műszerfal — minden egy pillantásra</figcaption>
+  </figure>
+
+  <figure class="shot">
+   <div class="frame"><div class="disp">
+    <div class="apphead">Hibakódok <small style="color:var(--hot);border-color:rgba(251,74,62,.35)">3 aktív</small></div>
+    <div class="aprow"><span class="dot" style="background:var(--hot)"></span><div class="ttl">P0238<div class="sub2">Turbófeltöltő töltőnyomás-érzékelő „A" áramkör — magas jel</div></div><span class="chev">›</span></div>
+    <div class="aprow"><span class="dot" style="background:var(--warn)"></span><div class="ttl">P0420<div class="sub2">Katalizátorrendszer hatásfok a küszöb alatt (1. blokk)</div></div><span class="chev">›</span></div>
+    <div class="aprow"><span class="dot" style="background:var(--warn)"></span><div class="ttl">P0171<div class="sub2">Rendszer túl sovány (1. blokk)</div></div><span class="chev">›</span></div>
+    <div class="aprow"><span class="dot" style="background:#2a3140"></span><div class="ttl" style="color:var(--dim)">P0301 <span style="font-weight:400">· korábbi</span><div class="sub2">Henger 1 — gyújtáskimaradás észlelve</div></div><span class="chev">›</span></div>
+    <div class="apbtns">
+     <div class="apbtn" style="background:rgba(49,214,255,.1);color:var(--acc);border:1px solid rgba(49,214,255,.3)">↻ Újraolvasás</div>
+     <div class="apbtn" style="background:rgba(251,74,62,.1);color:var(--hot);border:1px solid rgba(251,74,62,.3)">Törlés</div>
+    </div>
+   </div></div>
+   <figcaption>Hibakódok — magyarul, érthetően</figcaption>
+  </figure>
+
+  <figure class="shot">
+   <div class="frame"><div class="disp">
+    <div class="apphead">Vezetett javítás <small style="color:var(--acc);border-color:rgba(49,214,255,.3)">P0238</small></div>
+    <div style="padding:12px 13px 4px;font-size:11px;color:var(--dim);line-height:1.5">Turbónyomás-érzékelő — magas jel. Kezdd a legolcsóbb valószínű okkal:</div>
+    <div class="step"><span class="stepno">1</span><div><b>ELLENŐRZÉS · 0 Ft</b>Nézd meg az érzékelő csatlakozóját: korrózió, lazulás, sérült vezeték.</div></div>
+    <div class="step"><span class="stepno">2</span><div><b>ELLENŐRZÉS · 0 Ft</b>Vizsgáld át a nyomásérzékelő gumicsövét — repedés, olajosodás, leesés.</div></div>
+    <div class="step"><span class="stepno">3</span><div><b>ALKATRÉSZ · ~15 000 Ft</b>Ha a jel továbbra is magas: cseréld a MAP/boost érzékelőt.</div></div>
+    <div class="step"><span class="stepno">4</span><div><b>SZERVIZ</b>Változatlan hiba esetén turbó-aktuátor vizsgálat szükséges.</div></div>
+   </div></div>
+   <figcaption>Vezetett hibaelhárítás — lépésről lépésre</figcaption>
+  </figure>
+
+  <figure class="shot">
+   <div class="frame"><div class="disp">
+    <div class="apphead">EV-akkumulátor <small>SoH 91%</small></div>
+    <div style="display:flex;gap:12px;padding:14px 13px 4px;text-align:center">
+     <div style="flex:1;background:#11141a;border:1px solid #1c2027;border-radius:14px;padding:12px 6px"><div style="font-size:22px;font-weight:900;color:var(--ok)">78%</div><div style="font-size:10px;color:var(--faint)">TÖLTÖTTSÉG</div></div>
+     <div style="flex:1;background:#11141a;border:1px solid #1c2027;border-radius:14px;padding:12px 6px"><div style="font-size:22px;font-weight:900">387 V</div><div style="font-size:10px;color:var(--faint)">PACK</div></div>
+     <div style="flex:1;background:#11141a;border:1px solid #1c2027;border-radius:14px;padding:12px 6px"><div style="font-size:22px;font-weight:900;color:var(--acc)">Δ18<span style="font-size:11px">mV</span></div><div style="font-size:10px;color:var(--faint)">CELLASZÓRÁS</div></div>
+    </div>
+    <div style="padding:14px 13px 2px;font-size:11px;color:var(--dim)">96 cella · mind kiegyensúlyozott</div>
+    <div class="cellgrid" id="cg"></div>
+    <div style="padding:0 13px;font-size:10.5px;color:var(--faint)">min 3,921 V · átlag 3,930 V · max 3,939 V</div>
+   </div></div>
+   <figcaption>EV-akku — cellaszintű betekintés</figcaption>
+  </figure>
+
+  <figure class="shot">
+   <div class="frame"><div class="disp">
+    <div class="apphead">Mercedes-Benz <small style="color:var(--acc);border-color:rgba(49,214,255,.3)">Vito 119 CDI</small></div>
+    <div class="menurow"><span class="mic" style="background:rgba(49,214,255,.1);color:var(--acc)">📈</span>Márka-élőadatok<span class="chev" style="margin-left:auto">›</span></div>
+    <div class="menurow"><span class="mic" style="background:rgba(251,74,62,.1);color:var(--hot)">⚠️</span>Hibakódok + törlés<span class="chev" style="margin-left:auto">›</span></div>
+    <div class="menurow"><span class="mic" style="background:rgba(139,92,246,.12);color:#a78bfa">🧠</span>Modul-mélyszkennelés<span class="chev" style="margin-left:auto">›</span></div>
+    <div class="menurow"><span class="mic" style="background:rgba(52,211,153,.1);color:var(--ok)">🎯</span>DID-kalibráció<span class="chev" style="margin-left:auto">›</span></div>
+    <div class="menurow"><span class="mic" style="background:rgba(251,191,36,.1);color:var(--warn)">🧭</span>Vezetett javítás<span class="chev" style="margin-left:auto">›</span></div>
+    <div style="padding:14px 13px;font-size:10.5px;color:var(--faint);line-height:1.5;margin-top:auto">A márkamodul automatikusan aktiválódik, amikor az app felismeri az autót a VIN-ből.</div>
+   </div></div>
+   <figcaption>Márkamodul — itt Mercedes-mélység</figcaption>
+  </figure>
+
+ </div>
+</section>
+
+<section id="live" style="padding-top:60px">
+ <div class="wrap split">
+  <div>
+   <div class="kicker reveal">Élő diagnosztika</div>
+   <h2 class="big reveal">Látod, amit az<br>autód <span class="grad">érez</span>.</h2>
+   <p class="lead reveal" style="margin-top:22px">Fordulatszám, hűtővíz, turbónyomás, feszültség — valós időben, zónaszínekkel. Az app megtanulja, mely szenzorokat ismeri az autód, és a gyanús tendenciákra magától figyelmeztet, mielőtt a műszerfalon kigyulladna bármi.</p>
+   <div class="grid3" style="margin-top:36px">
+    <div class="fcard reveal"><div class="ic">⚠️</div><h3>Hibakódok — érthetően</h3><p>Nem csak „P0238". Cím, leírás, lehetséges okok és tünetek — magyarul, 9 500+ kódra.</p></div>
+    <div class="fcard reveal"><div class="ic">🧭</div><h3>Vezetett hibaelhárítás</h3><p>Lépésről lépésre megmutatja, mit ellenőrizz — a legolcsóbb valószínű októl a drágábbig.</p></div>
+   </div>
+  </div>
+  <div class="glowbox reveal">
+   <div class="carplay">
+    <div class="cphead"><b>Hibakódok</b><span style="margin-left:auto">3 aktív</span></div>
+    <div class="cprow"><span style="color:var(--hot)">⬤</span> P0238 <span class="v">Turbónyomás-érzékelő — magas jel</span></div>
+    <div class="cprow"><span style="color:var(--warn)">⬤</span> P0420 <span class="v">Katalizátor-hatásfok a küszöb alatt</span></div>
+    <div class="cprow"><span style="color:var(--warn)">⬤</span> P0171 <span class="v">Szegény keverék (1. blokk)</span></div>
+    <div class="cprow"><span style="color:var(--acc)">↻</span> Újraolvasás <span class="v">Mode 03</span></div>
+    <div class="cprow"><span style="color:var(--hot)">🗑</span> Törlés megerősítéssel <span class="v">csak álló autónál</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="carplay" style="background:var(--bg2);border-block:1px solid var(--line)">
+ <div class="wrap split">
+  <div class="glowbox reveal">
+   <div class="carplay">
+    <div class="cphead"><b>Teljesítmény</b><span style="margin-left:auto;letter-spacing:.12em">GYORSULÁS</span></div>
+    <div class="cprow"><svg id="cpring" width="40" height="40"></svg><b id="cpspeed" style="font-size:19px">0 km/h</b><span class="v stopper" id="cptime">⏱ 0.0 s</span></div>
+    <div class="cprow" id="s50" style="opacity:.25"><span class="flag">⚑</span> 0–50 <span class="v" id="t50">—</span></div>
+    <div class="cprow" id="s100" style="opacity:.25"><span class="flag">⚑</span> 0–100 <span class="v" id="t100">—</span></div>
+    <div class="cprow"><span style="color:var(--acc)">◎</span> Csúcs G-erő <span class="v" id="cpg">0.00 g</span></div>
+   </div>
+   <p style="font-size:12.5px;color:var(--faint);margin-top:14px;text-align:center">Élő demó — a mérés a fejegységen pontosan így fut</p>
+  </div>
+  <div>
+   <div class="kicker reveal">CarPlay 2.0</div>
+   <h2 class="big reveal">Dragméter a<br><span class="grad">fejegységen</span>.</h2>
+   <p class="lead reveal" style="margin-top:22px">Élesíted a kijelzőn, megállsz, padlógáz. Élő sebességműszer, stopper és G-erő fut a fejegységen, a részidők menet közben villannak be — új egyéni csúcsnál pedig trófea-értesítés jár. A telefonhoz hozzá sem kell nyúlnod.</p>
+   <div class="badges reveal" style="margin-top:30px">
+    <span class="chip">0–50 · 0–100 · 0–130 · 80–120</span>
+    <span class="chip">¼ mérföld + sebesség</span>
+    <span class="chip">Becsült lóerő</span>
+    <span class="chip">Hibatörlés a kijelzőről</span>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="ev">
+ <div class="wrap split">
+  <div>
+   <div class="kicker reveal">Elektromos járművek</div>
+   <h2 class="big reveal">Az akku nem titok<br><span class="grad">többé</span>.</h2>
+   <p class="lead reveal" style="margin-top:22px">SoC, SoH, cellafeszültségek egyenként, hőmérsékletek, pillanatnyi áram. Használt EV-t vennél? Tíz perc alatt kiderül, mennyit ér valójában az akkumulátor — az autó legdrágább alkatrésze.</p>
+   <div class="badges reveal" style="margin-top:30px">
+    <span class="chip">Renault Zoe (mindkét generáció)</span>
+    <span class="chip">Maxus / SAIC EV</span>
+    <span class="chip">Cella-kiegyenlítettség Δ mV</span>
+   </div>
+  </div>
+  <div class="glowbox reveal">
+   <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--dim);padding:0 6px 4px"><span>96 cella · élő</span><b style="color:var(--ok)">Δ 18 mV — kiegyensúlyozott</b></div>
+   <div class="cells" id="cells"></div>
+   <div class="cellmeta"><span>min 3.921 V</span><span>átlag 3.930 V</span><span>max 3.939 V</span></div>
+  </div>
+ </div>
+</section>
+
+<section id="brands" style="background:var(--bg2);border-block:1px solid var(--line)">
+ <div class="wrap">
+  <div class="kicker reveal">Márka-mélydiagnosztika</div>
+  <h2 class="big reveal">A generikus OBD csak<br>a felszín. Mi <span class="grad">mélyre</span> megyünk.</h2>
+  <p class="lead reveal" style="margin-top:22px">Márkánként külön modul: gyári hibakód-adatbázisok, modul-szkennelés (ABS, légzsák, váltó, komfort), márka-specifikus élő adatok és vezetett hibakeresés — mostantól teljesen magyarul, angolul és németül. A BMW-khez gyári DoIP/ENET Wi-Fi kapcsolat is.</p>
+  <div class="brands reveal">
+   <span class="brand">Mercedes-Benz<em>DID-mélyadat + kalibráció</em></span>
+   <span class="brand">BMW<em>DoIP/ENET + passzív CAN</em></span>
+   <span class="brand">Alfa Romeo<em>K-vonal + boost-diagnózis</em></span>
+   <span class="brand">Renault<em>+ Zoe EV-akku</em></span>
+   <span class="brand">Maxus<em>EV-flotta támogatás</em></span>
+   <span class="brand">Opel / Vauxhall<em>9 modul + K-vonal</em></span>
+   <span class="brand">Ford<em>EcoBoost · DPFE · rail</em></span>
+   <span class="brand">VAG<em>VW · Audi · Škoda · Seat</em></span>
+   <span class="brand">Toyota / Lexus<em>hibrid-barát · D-4D</em></span>
+   <span class="brand">Honda<em>VTEC · élő adat + hibatár</em></span>
+   <span class="brand">Hyundai / Kia<em>CRDi · KSDS · EV-akku</em></span>
+   <span class="brand">Suzuki<em>K-series · DDiS dízel</em></span>
+   <span class="brand">SsangYong<em>Tivoli · e-XDi dízel</em></span>
+  </div>
+  <div class="grid3">
+   <div class="fcard reveal"><div class="ic">🤖</div><h3>AI állapotjelentés</h3><p>Helyben futó elemzés rangsorolja a tüneteket, és megmondja, mi sürgős és mi várhat.</p></div>
+   <div class="fcard reveal"><div class="ic">🛞</div><h3>Futómű-figyelő</h3><p>A telefon szenzoraival méri az úthibákat, a lengéscsillapítást és a kanyarstabilitást.</p></div>
+   <div class="fcard reveal"><div class="ic">🗺️</div><h3>Túranapló + fogyasztás</h3><p>Automatikus útrögzítés, átlagfogyasztás és szerviz-emlékeztetők egy helyen.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="adapters">
+ <div class="wrap">
+  <div class="kicker reveal">Kompatibilis adapterek</div>
+  <h2 class="big reveal">Ezekkel az adapterekkel<br><span class="grad">biztosan</span> működik.</h2>
+  <p class="lead reveal" style="margin-top:22px">Az OBD-adapter a „kábel" az autó és a telefon között. iPhone-hoz <b>Bluetooth LE</b> (vagy Wi-Fi) adapter kell — a klasszikus Bluetooth-adaptereket az iOS nem támogatja. Íme a bevált eszközök:</p>
+  <div class="adapters reveal">
+   <div class="acard"><span class="tag tag-best">Ajánlott</span><h3>OBDLink CX</h3><p>STN-chipes Bluetooth LE adapter. A leggyorsabb és legmegbízhatóbb — a régebbi K-vonalas autókhoz és a márka-mélyszkenneléshez is. Ezen fejlesztjük az appot.</p><div class="conn">Bluetooth LE · ~30 000 Ft</div></div>
+   <div class="acard"><span class="tag tag-ok">Bevált</span><h3>OBDLink MX+</h3><p>Ugyanaz az STN-firmware család. Kiváló minden szabvány OBD-II funkcióhoz és a legtöbb márkamodulhoz, gyors és stabil.</p><div class="conn">Bluetooth LE · STN</div></div>
+   <div class="acard"><span class="tag tag-ok">Bevált</span><h3>Vgate vLinker FS / MC+</h3><p>Kedvező árú, jó minőségű BLE adapterek (sok STN-alapú). Megbízhatóan viszik az élő adatot, a hibakódokat és a márkafunkciók nagy részét.</p><div class="conn">Bluetooth LE · ~15 000 Ft</div></div>
+   <div class="acard"><span class="tag tag-ok">Működik</span><h3>Minőségi ELM327 v1.5 (BLE)</h3><p>Valódi v1.5-ös chipes Bluetooth LE ELM327 (pl. Veepeak, Viecar, Panlong). Szabvány OBD-II élő adat, hibakód-olvasás és -törlés, generikus diagnosztika.</p><div class="conn">Bluetooth LE · ~10–15 000 Ft</div></div>
+   <div class="acard"><span class="tag tag-ok">Működik</span><h3>Wi-Fi ELM327</h3><p>ELM327-kompatibilis Wi-Fi adapter (35000-es port). Ugyanaz a szabvány funkciókör, vezeték nélkül a telefon Wi-Fi-jén keresztül.</p><div class="conn">Wi-Fi · 35000 port</div></div>
+   <div class="acard"><span class="tag tag-bmw">BMW gyári</span><h3>BMW ENET / DoIP Wi-Fi</h3><p>Az újabb BMW-khez gyári DoIP/ENET Wi-Fi interfész: VIN, élő adat, hibakód olvasás és törlés az ISO 13400 protokollon.</p><div class="conn">Wi-Fi · DoIP (ISO 13400)</div></div>
+  </div>
+  <p class="lead reveal" style="margin-top:28px;font-size:14.5px">Tipp: az olcsó ELM327-klónok minősége erősen ingadozik. A valódi <b>STN-chipes</b> adapter (OBDLink / vLinker) a legbiztosabb választás — egyszer veszed meg, minden autódhoz jó.</p>
+ </div>
+</section>
+
+<section id="pricing">
+ <div class="wrap" style="text-align:center">
+  <div class="kicker reveal">Előfizetés</div>
+  <h2 class="big reveal">Egy ár. <span class="grad">Minden</span> benne.</h2>
+  <p class="lead reveal" style="margin:22px auto 0">Nincsenek szintek, nincsenek külön megvásárolható „modulok", nincs reklám. Egyetlen előfizetés — és a teljes appot kapod, minden autódra.</p>
+  <div class="price reveal">
+   <span class="beta">A zárt béta alatt ingyenes</span>
+   <div class="amount">1 990 Ft<small> / hó</small></div>
+   <div class="note">Az első hónap ingyenes · bármikor lemondható</div>
+   <div class="plist">
+    <span><b>✓</b>Élő adatok és műszerek — korlátlanul, minden autódon</span>
+    <span><b>✓</b>9 533 hibakód magyar címmel, leírással, okokkal — offline is</span>
+    <span><b>✓</b>Mind a 13 márkamodul: mélyszkennelés, gyári kódtárak, vezetett hibakeresés 3 nyelven</span>
+    <span><b>✓</b>EV-akku elemzés: SoC · SoH · 96 cella · hőmérsékletek</span>
+    <span><b>✓</b>CarPlay 2.0: műszerek, dragméter, hibaolvasás és -törlés</span>
+    <span><b>✓</b>AI állapotjelentés, futómű-figyelő, túranapló, szerviz-emlékeztetők</span>
+    <span><b>✓</b>Akár 100 járműprofil — a flottád is elfér</span>
+    <span><b>✓</b>Minden jövőbeli márka-bővítés és frissítés, felár nélkül</span>
+   </div>
+   <a class="btn btn-p" href="https://testflight.apple.com/join/gAEQFrxH">Kipróbálom ingyen</a>
+   <div class="pfine">Egy jobb OBD-műszer 150–400 ezer Ft. Az AutoGuardian egy hónapja: két kávé ára.</div>
+  </div>
+ </div>
+</section>
+
+<section id="faq" style="background:var(--bg2);border-block:1px solid var(--line)">
+ <div class="wrap" style="max-width:860px">
+  <div class="kicker reveal">Gyakori kérdések</div>
+  <h2 class="big reveal" style="margin-bottom:44px">Mielőtt <span class="grad">belevágsz</span>.</h2>
+  <div class="reveal">
+   <details><summary>Kell hozzá valamilyen eszköz?</summary><p>Igen, egy OBD-adapter — ez a „kábel" az autó és a telefon között. iPhone-hoz <b>Bluetooth LE</b> (vagy Wi-Fi) adapter kell; a klasszikus Bluetooth-adaptereket az iOS nem támogatja. Az ajánlott <b>OBDLink CX</b> (~30 000 Ft) a legmegbízhatóbb, de a jó minőségű vLinker és valódi v1.5-ös ELM327 BLE adapterek is működnek (~10–15 000 Ft). A teljes listát fentebb, az <a href="#adapters" style="color:var(--acc)">Adapterek</a> szekcióban látod.</p></details>
+   <details><summary>Működni fog az én autómmal?</summary><p>Minden 2001 utáni benzines és 2004 utáni dízel autó kötelezően támogatja az OBD-II-t — ezekkel megy az élő adat és a hibakód-olvasás. A 13 márkamodul (Mercedes, BMW, Alfa Romeo, Renault, Opel, Ford, VAG, Toyota/Lexus, Honda, Hyundai/Kia, Maxus, Suzuki, SsangYong) ennél sokkal mélyebbre lát. Az app automatikusan felismeri az autót, és a hozzá tartozó modult kínálja fel.</p></details>
+   <details><summary>Tényleg törli a hibakódokat?</summary><p>Igen — a szabványos Mode 04 paranccsal, ugyanazzal, amit a szervizműszerek használnak. Törlés előtt az app megerősítést kér, és figyelmeztet, ha a hiba valószínűleg visszatér, mert az oka nem szűnt meg.</p></details>
+   <details><summary>Mi történik az autóm adataival?</summary><p>Semmi — minden elemzés a telefonodon fut. Az autód adatai nem kerülnek felhőbe, nem látja őket senki, és nem adjuk el senkinek. Nincs regisztráció, nincs fiók.</p></details>
+   <details><summary>Használt autó vásárlásához jó?</summary><p>Kifejezetten. Hibakód-olvasás (a törölt hibák nyomai is árulkodók), élő adatok próbaút közben, EV-nél pedig cellaszintű akku-elemzés — az akku az elektromos autó legdrágább alkatrésze, az állapota ezres nagyságrendű eurókat ér.</p></details>
+   <details><summary>Miért havidíjas?</summary><p>Mert az app hétről hétre fejlődik: új márkatudás, új szenzortérképek, új vezetett javítások — valódi autókon, valódi mérésekkel felderítve. Az előfizetés ezt a folyamatos fejlesztést finanszírozza. Ha nem éri meg, egy koppintással lemondod.</p></details>
+  </div>
+ </div>
+</section>
+
+<section id="specs">
+ <div class="wrap">
+  <div class="kicker reveal">Műszaki adatok</div>
+  <h2 class="big reveal">Számokban.</h2>
+  <table class="spec reveal">
+   <tr><td>Kompatibilitás</td><td><b>iPhone (iOS 17+)</b> · Apple CarPlay (vezetékes és vezeték nélküli) · <b>Android hamarosan</b></td></tr>
+   <tr><td>Adapter</td><td><b>OBDLink CX / MX+</b> (ajánlott, STN) · Vgate vLinker · valódi ELM327 v1.5 <b>Bluetooth LE</b> · Wi-Fi ELM327 · BMW ENET/DoIP</td></tr>
+   <tr><td>Protokollok</td><td>CAN (11/29 bit, 250/500 kbit) · ISO 9141-2 · KWP2000 (K-vonal, fast-init) · <b>DoIP / ENET</b> (BMW) · UDS</td></tr>
+   <tr><td>Hibakód-adatbázis</td><td><b>9 533 generikus kód</b> valódi magyar címmel, leírással, okokkal — offline</td></tr>
+   <tr><td>Márkamodulok</td><td>13 márka: gyári kódtárak, modul-szkennelés, márka-élőadatok, <b>vezetett hibakeresés 3 nyelven</b></td></tr>
+   <tr><td>EV-támogatás</td><td>SoC · SoH · cellafeszültségek · akkuhő · áram (Renault Zoe, Maxus)</td></tr>
+   <tr><td>VIN-felismerés</td><td>Automatikus, teljesen <b>offline</b> — rétegzett dekódolás, európai modellekre hangolva</td></tr>
+   <tr><td>Nyelvek</td><td>Magyar · angol · német</td></tr>
+   <tr><td>Ár</td><td><b>1 990 Ft / hó</b> · első hónap ingyenes · a zárt béta alatt ingyenes</td></tr>
+   <tr><td>Adatkezelés</td><td>Minden elemzés <b>a telefonon fut</b> — az autód adatai nem kerülnek felhőbe</td></tr>
+  </table>
+ </div>
+</section>
+
+<section id="platforms" class="androidband">
+ <div class="wrap">
+  <div class="kicker reveal" style="text-align:center">Platformok</div>
+  <h2 class="big reveal">iPhone-on már itt.<br><span class="grad">Androidra hamarosan.</span></h2>
+  <p class="lead reveal" style="margin:22px auto 0;text-align:center">A teljes app — mind a 13 márkamodul, a vezetett hibakeresés három nyelven, az EV-akku elemzés és a DPF-asszisztens — Androidra is érkezik, pontosan ugyanazzal a tudással. Androidon a klasszikus Bluetooth-adapterek is működni fognak.</p>
+  <div class="storerow reveal">
+   <a class="storebadge" href="https://testflight.apple.com/join/gAEQFrxH" aria-label="Letöltés a TestFlighton – App Store">
+    <svg width="27" height="27" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.05 12.04c-.03-2.6 2.12-3.85 2.22-3.9-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.9-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.78 1.3 10.32.86 1.24 1.88 2.63 3.22 2.58 1.29-.05 1.78-.83 3.34-.83 1.56 0 2 .83 3.37.81 1.39-.03 2.27-1.26 3.12-2.51.98-1.44 1.39-2.83 1.41-2.9-.03-.01-2.7-1.04-2.73-4.12M14.6 4.5c.71-.86 1.19-2.06 1.06-3.25-1.02.04-2.26.68-2.99 1.54-.66.76-1.23 1.98-1.08 3.15 1.14.09 2.3-.58 3.01-1.44"/></svg>
+    <span class="lbl"><small>Letöltés — TestFlight</small><b>App Store</b></span>
+   </a>
+   <div class="storebadge soon-badge" aria-label="Google Play – hamarosan">
+    <span class="ribbon">Hamarosan</span>
+    <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
+     <path fill="#00d2ff" d="M3.06 2.4a1.6 1.6 0 0 0-.37 1.1v17c0 .46.13.83.37 1.09l.09.08L12.7 12v-.2L3.15 2.32z"/>
+     <path fill="#00f076" d="m16.05 8.53-3.35 3.35v.24l3.35 3.35.08-.05 3.97-2.26c1.13-.64 1.13-1.69 0-2.33l-3.97-2.25z"/>
+     <path fill="#ffce00" d="m16.13 15.42-3.43-3.42-9.64 9.63c.37.4.99.45 1.69.05z"/>
+     <path fill="#ff3d44" d="M16.13 8.58 4.75 2.12c-.7-.4-1.32-.35-1.69.05l9.64 9.63z"/>
+    </svg>
+    <span class="lbl"><small>Hamarosan a</small><b>Google Play</b></span>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="final" id="get">
+ <div class="wrap">
+  <div class="kicker reveal">Zárt béta</div>
+  <h2 class="big reveal">Ne a szerviz mondja meg,<br>mi baja az autódnak.<br><span class="grad">Tudd te előbb.</span></h2>
+  <p class="lead reveal" style="margin:26px auto 40px">A béta most ingyenes. Koppints a gombra, telepítsd a TestFlightot, és egy perc múlva már az autódat olvasod. Az app hétről hétre új márkatudással fejlődik.</p>
+  <div class="reveal">
+   <a class="btn btn-p" href="https://testflight.apple.com/join/gAEQFrxH">Letöltöm a bétát — ingyen</a>
+  </div>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <span>© 2026 AutoGuardian AI — Minden jog fenntartva</span>
+  <span style="display:flex;gap:18px">
+   <a href="privacy.html" style="color:var(--dim)">Adatkezelési tájékoztató</a>
+   <a href="support.html" style="color:var(--dim)">Támogatás</a>
+  </span>
+  <span>Az app diagnosztikai segédeszköz; a beavatkozásokat bízd szakemberre.</span>
+ </div>
+</footer>
+
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.18});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+const cv=document.getElementById('road'),cx2=cv.getContext('2d');
+let W,H,streaks=[];
+function sizeCv(){W=cv.width=cv.offsetWidth*devicePixelRatio;H=cv.height=cv.offsetHeight*devicePixelRatio}
+sizeCv();addEventListener('resize',sizeCv);
+function mkStreak(){
+ const a=Math.random()*Math.PI*2;
+ return{a,d:6+Math.random()*30,v:.6+Math.random()*2.4,w:.6+Math.random()*1.8,
+        c:Math.random()<.55?'49,214,255':(Math.random()<.5?'59,130,246':'139,92,246'),
+        o:.25+Math.random()*.6};
+}
+for(let i=0;i<170;i++){const s=mkStreak();s.d=Math.random()*Math.max(innerWidth,900);streaks.push(s)}
+function road(){
+ cx2.clearRect(0,0,W,H);
+ const vx=W*.62,vy=H*.40,maxd=Math.hypot(W,H);
+ cx2.globalCompositeOperation='lighter';
+ for(const s of streaks){
+  s.d*=1+.016*s.v; s.d+=.4*s.v;
+  const p=s.d/maxd;
+  if(p>1.1){Object.assign(s,mkStreak())}
+  const x1=vx+Math.cos(s.a)*s.d, y1=vy+Math.sin(s.a)*s.d*.62;
+  const tail=s.d*.16+6;
+  const x0=vx+Math.cos(s.a)*(s.d-tail), y0=vy+Math.sin(s.a)*(s.d-tail)*.62;
+  const gr=cx2.createLinearGradient(x0,y0,x1,y1);
+  gr.addColorStop(0,`rgba(${s.c},0)`);
+  gr.addColorStop(1,`rgba(${s.c},${Math.min(.9,s.o*(p*1.6+.08))})`);
+  cx2.strokeStyle=gr;cx2.lineWidth=s.w*(0.4+p*2.6)*devicePixelRatio;cx2.lineCap='round';
+  cx2.beginPath();cx2.moveTo(x0,y0);cx2.lineTo(x1,y1);cx2.stroke();
+ }
+ cx2.globalCompositeOperation='source-over';
+ requestAnimationFrame(road);
+}
+requestAnimationFrame(road);
+
+function ring(id,frac,color,size){
+  const r=size/2-size*.1-1,cx=size/2,cy=size/2,a0=135,sw=270*Math.max(0,Math.min(1,frac));
+  const pt=a=>{a*=Math.PI/180;return(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)};
+  const arc=(s,e,c)=>`<path d="M ${pt(s)} A ${r} ${r} 0 ${e-s>180?1:0} 1 ${pt(e)}" stroke="${c}" stroke-width="${size*.13}" fill="none" stroke-linecap="round"/>`;
+  let s=arc(a0,405,'rgba(255,255,255,.10)');
+  if(sw>3)s+=arc(a0,a0+sw,color);
+  s+=`<circle cx="${cx}" cy="${cy}" r="${size*.08}" fill="${color}"/>`;
+  const el=document.getElementById(id);if(el){el.setAttribute('viewBox',`0 0 ${size} ${size}`);el.innerHTML=s}
+}
+
+const G=[["RPM","rpm",0,6500,"#31d6ff"],["Sebesség","km/h",0,220,"#3b82f6"],["Hűtővíz","°C",40,120,"#34d399"],["Feszültség","V",10,15,"#34d399"]];
+const gg=document.getElementById('gauges');
+G.forEach((g,i)=>{gg.insertAdjacentHTML('beforeend',
+ `<div class="gcard"><svg id="g${i}" width="70" height="70"></svg><div class="gval" id="v${i}">—</div><div class="glab">${g[0]} · ${g[1]}</div></div>`)});
+let t=0;
+setInterval(()=>{t+=.09;
+ const vals=[2350+1350*Math.abs(Math.sin(t)), 74+46*Math.abs(Math.sin(t*.7)), 91+3*Math.sin(t*.3), 14.1+.25*Math.sin(t*1.3)];
+ vals.forEach((v,i)=>{const[n,u,lo,hi,c]=G[i];ring('g'+i,(v-lo)/(hi-lo),c,70);
+  document.getElementById('v'+i).textContent=i===3?v.toFixed(1):Math.round(v).toLocaleString('hu-HU')});
+},120);
+setTimeout(()=>{document.getElementById('hfill').style.width='87%';document.getElementById('hs').textContent='87 / 100'},600);
+ring('bigring',.87,'#34d399',128);
+
+const counters=document.querySelectorAll('[data-count]');
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);
+ const end=+e.target.dataset.count,t0=performance.now();
+ (function step(now){const p=Math.min(1,(now-t0)/1400),ease=1-Math.pow(1-p,3);
+  e.target.textContent=Math.round(end*ease).toLocaleString('hu-HU');
+  if(p<1)requestAnimationFrame(step)})(t0);}),{threshold:.6});
+counters.forEach(c=>cio.observe(c));
+
+const cells=document.getElementById('cells');
+for(let i=0;i<48;i++){const h=78+Math.random()*14;cells.insertAdjacentHTML('beforeend',`<i style="height:${h.toFixed(0)}%" ${Math.random()<.04?'class="warn"':''}></i>`)}
+const cg=document.getElementById('cg');
+for(let i=0;i<96;i++){cg.insertAdjacentHTML('beforeend',`<i style="opacity:${(.6+Math.random()*.4).toFixed(2)}" ${Math.random()<.03?'class="w"':''}></i>`)}
+
+let dragOn=false;
+const dio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!dragOn){dragOn=true;runDrag()}}),{threshold:.5});
+dio.observe(document.getElementById('carplay'));
+function runDrag(){
+ let dragT=0;
+ document.getElementById('s50').style.opacity=.25;document.getElementById('s100').style.opacity=.25;
+ document.getElementById('t50').textContent='—';document.getElementById('t100').textContent='—';
+ const iv=setInterval(()=>{dragT+=.1;
+  const v=Math.min(118,118*(1-Math.exp(-dragT/3.1)));
+  ring('cpring',v/160,'#31d6ff',40);
+  document.getElementById('cpspeed').textContent=Math.round(v)+' km/h';
+  document.getElementById('cptime').textContent='⏱ '+dragT.toFixed(1)+' s';
+  document.getElementById('cpg').textContent=(0.15+0.65*Math.exp(-dragT/4)).toFixed(2)+' g';
+  if(v>=50&&document.getElementById('t50').textContent==='—'){document.getElementById('s50').style.opacity=1;document.getElementById('t50').textContent=dragT.toFixed(2)+' s'}
+  if(v>=100&&document.getElementById('t100').textContent==='—'){document.getElementById('s100').style.opacity=1;document.getElementById('t100').textContent=dragT.toFixed(2)+' s'}
+  if(dragT>=11){clearInterval(iv);setTimeout(runDrag,3500)}
+ },100);
+}
+</script>
 </body>
 </html>
